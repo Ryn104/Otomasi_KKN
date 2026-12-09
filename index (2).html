@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Input Sampah KKN Tematik</title>
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--tx:#1f2430;--mut:#6b7280;--bd:#e3e6ee;--pr:#5b5bd6;--ok:#16a34a;--er:#dc2626;--wr:#d97706;--okbg:#e8f7ee;--erbg:#fdecec;--wrbg:#fff4e0}
+@media(prefers-color-scheme:dark){:root{--bg:#14161c;--card:#1d2028;--tx:#e8eaf0;--mut:#9aa1b0;--bd:#2c303b;--pr:#8b8bf0;--okbg:#163323;--erbg:#3a1c1c;--wrbg:#3a2b12}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+h1{margin:0;font-size:24px}header p{margin:2px 0 22px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-bottom:16px}
+h2{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:10px}
+.n{background:var(--pr);color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+p.s{margin:0 0 14px;color:var(--mut)}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--pr);color:#fff;font-weight:600}
+button.g{background:transparent;color:var(--pr);border:1px solid var(--pr)}
+button.d{background:var(--er)}button:disabled{opacity:.45;cursor:not-allowed}
+.drop{display:block;margin-top:14px;border:2px dashed var(--bd);border-radius:12px;padding:26px;text-align:center;cursor:pointer}
+.drop:hover,.drop.on{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 7%,transparent)}
+.drop span{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600}
+.c-ok{background:var(--okbg);color:var(--ok)}.c-er{background:var(--erbg);color:var(--er)}.c-wr{background:var(--wrbg);color:var(--wr)}
+.tw{overflow-x:auto;max-height:380px;border:1px solid var(--bd);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);color:var(--mut)}
+tr.e td{background:var(--erbg)}tr.w td{background:var(--wrbg)}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.row label{display:flex;gap:8px;align-items:center}
+input[type=number]{width:70px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.bar{height:10px;background:var(--bd);border-radius:99px;overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--pr);transition:width .3s}
+.msg{padding:12px 14px;border-radius:10px;margin:12px 0;background:var(--wrbg);color:var(--tx)}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:12px;max-height:220px;overflow:auto;font-size:12.5px;margin:10px 0 0;white-space:pre-wrap}
+.steps{padding-left:20px;margin:16px 0 0}.steps li{margin-bottom:14px}.steps a{color:var(--pr)}.bm{display:inline-block;padding:7px 14px;border-radius:10px;background:var(--pr);color:#fff!important;font-weight:600;text-decoration:none;cursor:grab}
+[hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>Input Pendataan Sampah</h1><p>KKN Tematik Sampah Tuntas · LLDIKTI IV</p></header>
+
+<section class="card">
+ <h2><span class="n">1</span>Siapkan file CSV</h2>
+ <p class="s">Belum punya formatnya? Unduh contoh, isi datanya, lalu unggah di bawah.</p>
+ <button class="g" id="btnContoh">↓ Unduh contoh CSV</button>
+ <label class="drop" id="drop"><input type="file" id="file" accept=".csv,text/csv" hidden>
+  <b>Klik atau seret file CSV ke sini</b><span id="fname">Belum ada file dipilih</span></label>
+</section>
+
+<section class="card" id="secPrev" hidden>
+ <h2><span class="n">2</span>Periksa data</h2>
+ <p class="s">Baris bermasalah ditandai merah. Perbaiki di CSV lalu unggah ulang.</p>
+ <div class="sum" id="sum"></div>
+ <div class="tw"><table><thead><tr><th>#</th><th>Tanggal</th><th>Nama</th><th>Anggota</th><th>Alamat</th><th>RT/RW</th><th>Memilah</th><th>Organik</th><th>Anorganik</th><th>Residu</th><th>Catatan</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+
+<section class="card" id="secRun" hidden>
+ <h2><span class="n">3</span>Kirim ke situs</h2>
+ <p class="s">Halaman ini tidak bisa mengendalikan situs lain, jadi pengisian dijalankan lewat bookmark kecil di browser Anda.</p>
+ <div class="row">
+  <label><input type="checkbox" id="uji" checked> Mode uji (isi form, tidak menyimpan)</label>
+  <label>Mulai dari baris <input type="number" id="mulai" min="1" value="1"></label>
+ </div>
+ <ol class="steps">
+  <li><b>Sekali saja:</b> seret tombol ini ke bookmark bar (Ctrl+Shift+B untuk menampilkannya): <a class="bm" id="bm" href="#">Isi Sampah KKN</a></li>
+  <li><button id="btnMulai">Salin data</button> <span id="okcopy" style="color:var(--ok);font-weight:600"></span></li>
+  <li><a href="https://kknt-sampahtuntas.lldikti4.id/home/kota%20bandung" target="_blank" rel="noopener">Buka situs KKN</a>, login sampai halaman Dashboard tampil.</li>
+  <li>Klik bookmark <b>Isi Sampah KKN</b>. Izinkan akses clipboard jika diminta. Panel progres muncul di pojok kanan atas situs.</li>
+ </ol>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const COLS=['TANGGAL','NAMA KEPALA KELUARGA','ANGGOTA KELUARGA','ALAMAT RUMAH','RT','RW','MEMILAH','ORGANIK (KG)','ANORGANIK (KG)','RESIDU (KG)'];
+const YA=['ya','sudah','y','iya','true','1'],TDK=['tidak','belum','t','tdk','no','false','0'];
+let rowsOK=[];
+
+// ---- contoh CSV
+$('btnContoh').onclick=()=>{
+  const n=new Date(),t=String(n.getDate()).padStart(2,'0')+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+n.getFullYear();
+  const L=[['NO',...COLS],
+   [1,t,'Budi Santoso',4,'Rw 10','005','010','Ya','0.76','0.152','0'],
+   [2,t,'Siti Aminah',3,'Rw 10','005','010','Tidak','0.57','0.114','0'],
+   [3,t,'Asep Sunandar',5,'Rw 10','002','010','Ya','0.95','0.19','0']];
+  const csv='\uFEFF'+L.map(r=>r.join(',')).join('\r\n')+'\r\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='contoh_data_warga.csv';a.click();
+};
+
+// ---- baca & validasi CSV
+function parseCSV(t){
+  t=t.replace(/^\uFEFF/,'');
+  const f=t.split(/\r?\n/)[0]||'',d=f.split(';').length>f.split(',').length?';':',';
+  const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch=='"')q=true;else if(ch==d){r.push(c);c=''}
+    else if(ch=='\n'){r.push(c);rows.push(r);r=[];c=''}
+    else if(ch!='\r')c+=ch}
+  if(c!==''||r.length){r.push(c);rows.push(r)}
+  return rows;
+}
+function tgl(s){
+  let m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/),y,mo,d;
+  if(m){d=+m[1];mo=+m[2];y=+m[3]}else{m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(!m)return null;y=+m[1];mo=+m[2];d=+m[3]}
+  const dt=new Date(y,mo-1,d);if(dt.getFullYear()!=y||dt.getMonth()!=mo-1||dt.getDate()!=d)return null;
+  return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+}
+function num(s){const n=s.replace(',','.');return(n===''||isNaN(n)||+n<0)?null:n}
+function olah(text){
+  const all=parseCSV(text);
+  if(!all.length)return{err:'File kosong.'};
+  const head=all[0].map(h=>h.trim().toUpperCase()),idx={};
+  const hilang=COLS.filter(c=>{idx[c]=head.indexOf(c);return idx[c]<0});
+  if(hilang.length)return{err:'Kolom tidak ditemukan: '+hilang.join(', ')+'. Unduh contoh CSV untuk melihat format yang benar.'};
+  const out=[];
+  all.slice(1).forEach((r,k)=>{
+    const g=c=>(r[idx[c]]||'').trim();
+    if(COLS.every(c=>!g(c)))return;           // baris kosong
+    const e=[],w=[],x={};
+    x.tanggal=tgl(g('TANGGAL'));if(!x.tanggal)e.push('tanggal tidak valid');
+    x.nama=g('NAMA KEPALA KELUARGA');if(!x.nama)e.push('nama kosong');
+    x.anggota=g('ANGGOTA KELUARGA');if(!/^[1-9]\d*$/.test(x.anggota))e.push('anggota harus angka ≥ 1');
+    x.alamat=g('ALAMAT RUMAH');if(!x.alamat)e.push('alamat kosong');
+    x.rt=g('RT');x.rw=g('RW');if(!x.rt||!x.rw)e.push('RT/RW kosong');
+    const m=g('MEMILAH').toLowerCase();
+    if(YA.includes(m)){x.memilah='Ya';if(m!='ya')w.push(`"${g('MEMILAH')}" dibaca Ya`)}
+    else if(TDK.includes(m)){x.memilah='Tidak';if(m!='tidak')w.push(`"${g('MEMILAH')}" dibaca Tidak`)}
+    else e.push('memilah harus Ya/Tidak');
+    for(const[c,k2]of[['ORGANIK (KG)','organik'],['ANORGANIK (KG)','anorganik'],['RESIDU (KG)','residu']]){
+      let v=num(g(c));
+      if(v===null&&g(c)===''&&k2=='residu'){v='0';w.push('residu kosong → 0')}
+      if(v===null)e.push(c.split(' ')[0].toLowerCase()+' tidak valid');x[k2]=v}
+    out.push({no:out.length+1,x,e,w});
+  });
+  return{rows:out};
+}
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function tampil(rows){
+  const bad=rows.filter(r=>r.e.length).length,warn=rows.filter(r=>!r.e.length&&r.w.length).length;
+  $('sum').innerHTML=`<span class="chip c-ok">${rows.length-bad} baris siap</span>`+
+   (bad?`<span class="chip c-er">${bad} bermasalah</span>`:'')+(warn?`<span class="chip c-wr">${warn} disesuaikan otomatis</span>`:'');
+  $('tb').innerHTML=rows.map(r=>{const x=r.x,cat=[...r.e,...r.w].join('; ');
+   return`<tr class="${r.e.length?'e':r.w.length?'w':''}"><td>${r.no}</td><td>${esc(x.tanggal)}</td><td>${esc(x.nama)}</td><td>${esc(x.anggota)}</td><td>${esc(x.alamat)}</td><td>${esc(x.rt)}/${esc(x.rw)}</td><td>${esc(x.memilah)}</td><td>${esc(x.organik)}</td><td>${esc(x.anorganik)}</td><td>${esc(x.residu)}</td><td>${esc(cat)}</td></tr>`}).join('');
+  $('secPrev').hidden=false;
+  rowsOK=bad?[]:rows.map(r=>r.x);
+  $('secRun').hidden=!rowsOK.length;
+  $('btnMulai').disabled=!rowsOK.length;
+  $('mulai').max=rowsOK.length;
+}
+function muat(f){
+  if(!f)return;$('fname').textContent=f.name;
+  f.text().then(t=>{const h=olah(t);
+    if(h.err){$('secPrev').hidden=true;$('secRun').hidden=true;alert(h.err);return}
+    if(!h.rows.length){alert('Tidak ada baris data di file ini.');return}
+    tampil(h.rows)});
+}
+$('file').onchange=e=>muat(e.target.files[0]);
+const dz=$('drop');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};
+dz.ondragleave=()=>dz.classList.remove('on');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');muat(e.dataTransfer.files[0])};
+
+// ---- bookmarklet (dijalankan di situs KKN)
+async function agen(){
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),vis=e=>!!e&&e.offsetParent!==null;
+ const setVal=(el,v)=>{const P=el.tagName=='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(P,'value').set.call(el,String(v));el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
+ const waitFor=async(fn,ms=8000)=>{const t=Date.now();while(Date.now()-t<ms){const r=fn();if(r)return r;await sleep(150)}return null};
+ const tombol=(root,t)=>[...root.querySelectorAll('button,a.btn')].filter(b=>vis(b)&&b.textContent.includes(t));
+ let raw;try{raw=await navigator.clipboard.readText()}catch(e){raw=prompt('Tempel data dari halaman UI (Ctrl+V):')}
+ let D=null;try{D=JSON.parse(raw)}catch(e){}
+ if(!D||D.app!=='sampah-kkn'||!D.rows||!D.rows.length){alert('Data tidak ditemukan di clipboard. Klik "Salin data" di halaman UI, lalu coba lagi.');return}
+ const old=document.getElementById('sk-panel');if(old)old.remove();
+ const P=document.createElement('div');P.id='sk-panel';
+ P.style.cssText='position:fixed;top:12px;right:12px;z-index:2147483647;width:300px;background:#1f2430;color:#fff;font:13px/1.4 system-ui;padding:12px;border-radius:12px;box-shadow:0 8px 30px #0006';
+ P.innerHTML='<b>Isi Sampah KKN</b> <span id="sk-m"></span><div id="sk-t" style="margin:6px 0"></div><div style="height:6px;background:#444;border-radius:9px"><i id="sk-b" style="display:block;height:100%;width:0;background:#8b8bf0;border-radius:9px"></i></div><button id="sk-s" style="margin-top:8px">Hentikan</button><pre id="sk-l" style="max-height:150px;overflow:auto;margin:8px 0 0;white-space:pre-wrap;font-size:12px"></pre>';
+ document.body.appendChild(P);
+ const $=id=>document.getElementById(id);let stop=false;
+ $('sk-s').onclick=()=>{stop=true};
+ $('sk-m').textContent=D.simpan?'(SIMPAN)':'(mode uji)';
+ const L=t=>{$('sk-l').textContent+=t+'\n';$('sk-l').scrollTop=1e9};
+ const total=D.rows.length;
+ const modalAktif=()=>[...document.querySelectorAll('.modal.show,[role=dialog]')].find(m=>vis(m)&&m.textContent.includes('Tambah Log Harian'));
+ const tutup=async m=>{const b=tombol(m,'Tutup').pop();if(b)b.click();await waitFor(()=>!vis(m),5000)};
+ for(let i=D.mulai||1;i<=total&&!stop;i++){
+  const d=D.rows[i-1];
+  try{
+   $('sk-t').textContent='Baris '+i+' dari '+total+': '+d.nama;
+   const t=[...document.querySelectorAll('button,a')].find(b=>vis(b)&&b.textContent.includes('Tambah Log Harian'));
+   if(!t)throw new Error('Tombol "Tambah Log Harian" tidak ditemukan. Buka halaman Dashboard.');
+   t.click();
+   const m=await waitFor(modalAktif);if(!m)throw new Error('Modal tidak terbuka');
+   const r0=await waitFor(()=>m.querySelector('input[type=radio]'));if(!r0)throw new Error('Pilihan jenis isian tidak ada');
+   r0.click();
+   const dt=await waitFor(()=>m.querySelector('input[type=date]'));if(!dt)throw new Error('Input tanggal tidak muncul');
+   setVal(dt,d.tanggal);
+   const kol=[...m.querySelectorAll('input:not([type=radio]):not([type=checkbox]):not([type=date]):not([type=hidden]):not([readonly]):not([aria-hidden=true]),textarea:not([aria-hidden=true]):not([readonly])')];
+   if(kol.length<8)throw new Error('Kolom ditemukan '+kol.length+', seharusnya 8');
+   [d.nama,d.anggota,d.alamat,d.rt,d.rw,d.organik,d.anorganik,d.residu].forEach((v,k)=>setVal(kol[k],v));
+   m.querySelectorAll('input[type=radio]')[d.memilah==='Ya'?2:3].click();
+   await sleep(700);
+   if(!D.simpan){await sleep(900);await tutup(m);L('['+i+'/'+total+'] OK (uji) - '+d.nama);$('sk-b').style.width=(i/total*100)+'%';continue}
+   const sb=tombol(m,'Simpan')[0];if(!sb)throw new Error('Tombol Simpan tidak ditemukan');
+   sb.click();
+   const sel='.swal2-popup,[role=alert],.toast,.Toastify,.notyf,.alert,.swal2-container';
+   let notif='';
+   for(let k=0;k<20&&!notif;k++){await sleep(500);for(const e of document.querySelectorAll(sel)){if(vis(e)){const x=e.textContent.replace(/\s+/g,' ').trim();if(x){notif=x;break}}}}
+   const ok=document.querySelector('.swal2-confirm');if(vis(ok))ok.click();
+   await sleep(800);
+   if(notif&&!/berhasil/i.test(notif))throw new Error('Situs menolak data: '+notif.slice(0,150));
+   if(!notif&&vis(m))throw new Error('Tidak ada notifikasi dan modal masih terbuka');
+   if(vis(m))await tutup(m);
+   L('['+i+'/'+total+'] OK - '+d.nama);$('sk-b').style.width=(i/total*100)+'%';
+   await sleep(800);
+  }catch(e){
+   L('GAGAL baris '+i+': '+e.message+'\nPerbaiki lalu ulangi dari baris '+i+'.');
+   const m=modalAktif();if(m)try{await tutup(m)}catch(x){}
+   stop=true;break;
+  }
+ }
+ $('sk-t').textContent=stop?'Berhenti.':'Selesai.';
+ $('sk-s').textContent='Tutup panel';$('sk-s').onclick=()=>P.remove();
+}
+$('bm').href='javascript:'+encodeURIComponent('('+agen.toString().replace(/\s*\n\s*/g,' ')+')()');
+$('bm').onclick=e=>{e.preventDefault();alert('Jangan diklik di sini. Seret tombol ini ke bookmark bar, lalu klik bookmark-nya saat berada di situs KKN.')};
+
+// ---- salin data
+$('btnMulai').onclick=async()=>{
+  const simpan=!$('uji').checked;
+  if(simpan&&!confirm('Data akan DISIMPAN sungguhan saat bookmark dijalankan. Lanjutkan?'))return;
+  const payload=JSON.stringify({app:'sampah-kkn',simpan,mulai:+$('mulai').value||1,rows:rowsOK});
+  try{await navigator.clipboard.writeText(payload)}
+  catch(e){const t=document.createElement('textarea');t.value=payload;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
+  $('okcopy').textContent='✓ '+rowsOK.length+' data tersalin ('+(simpan?'mode simpan':'mode uji')+')';
+};
+</script></body></html>
